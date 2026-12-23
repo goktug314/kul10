@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KÜL 0° — Visual Menu & Dish Gallery</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F7F3EE;
+      --surface: #FFFDF9;
+      --ink: #241C18;
+      --muted: #6E5D54;
+      --copper: #B4532A;
+      --olive: #3F6B4E;
+      --border: #E5DDD3;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      line-height: 1.55;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    header {
+      max-width: 1200px;
+      margin: 0 auto 2.25rem;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1.75rem;
+    }
+
+    header .eyebrow {
+      text-transform: uppercase;
+      letter-spacing: 0.22em;
+      font-size: 0.75rem;
+      color: var(--copper);
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+    }
+
+    header h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-top: 0.35rem;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.6rem;
+      max-width: 1200px;
+      margin: 0 auto 2.25rem;
+    }
+
+    .filter-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      padding: 0.55rem 1.1rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn:hover,
+    .filter-btn.active {
+      background: var(--copper);
+      color: #fff;
+      border-color: var(--copper);
+    }
+
+    .grid {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 1.6rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 8px 24px rgba(36, 28, 24, 0.05);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 30px rgba(36, 28, 24, 0.09);
+    }
+
+    .visual-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #EFE8DE;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .visual-box svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .badge-num {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(36, 28, 24, 0.82);
+      color: #FFFDF9;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      backdrop-filter: blur(4px);
+    }
+
+    .badge-cat {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(255, 253, 249, 0.92);
+      color: var(--olive);
+      border: 1px solid var(--border);
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+    }
+
+    .card-body {
+      padding: 1.25rem 1.35rem 1.4rem;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+      margin-bottom: 0.55rem;
+    }
+
+    .title-row h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .price-tag {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--copper);
+      white-space: nowrap;
+      background: #FBF1EC;
+      padding: 0.2rem 0.55rem;
+      border-radius: 8px;
+    }
+
+    .desc {
+      font-size: 0.87rem;
+      color: var(--muted);
+      margin-bottom: 1rem;
+      flex: 1;
+    }
+
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      padding-top: 0.75rem;
+      border-top: 1px dashed var(--border);
+      color: var(--ink);
+    }
+
+    .allergens {
+      color: var(--olive);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="eyebrow">Antalya · Zero-Fire Anatolian Cryo &amp; Cure</div>
+    <h1>24-Dish Visual Plating Gallery</h1>
+    <p>Procedural SVG culinary illustrations &amp; full menu data cards — ready to embed in your website.</p>
+  </header>
+
+  <nav class="filters" id="filterBar">
+    <button class="filter-btn active" data-cat="All">All Dishes (24)</button>
+    <button class="filter-btn" data-cat="Meat, Poultry & Charcuterie">Meat, Poultry &amp; Charcuterie (9)</button>
+    <button class="filter-btn" data-cat="Pulses, Grains, Vegetables & Cheese">Pulses, Grains &amp; Cheese (8)</button>
+    <button class="filter-btn" data-cat="Seafood">Seafood (4)</button>
+    <button class="filter-btn" data-cat="Cryo & Cold Desserts">Cryo &amp; Cold Desserts (3)</button>
+  </nav>
+
+  <main class="grid" id="menuGrid"></main>
+
+  <script>
+    const dishes = [
+      {
+        id: 1,
+        category: "Meat, Poultry & Charcuterie",
+        name: "Çemen & Sumac Cold-Cured Beef Tenderloin",
+        desc: "24-hour cure with Kastamonu çemen and Gaziantep sumac; lemon oil, pickled mustard seeds, radish sprouts, einkorn cracker.",
+        weight: "165 g",
+        price: "590 TL",
+        allergens: "mustard, gluten",
+        style: "carpaccio",
+        colors: { plate: "#FAF6F0", main: "#8F2424", crust: "#5C1414", sauce: "#E2C044", accent: "#4F7A42", extra: "#C89B6E" }
+      },
+      {
+        id: 2,
+        category: "Meat, Poultry & Charcuterie",
+        name: "Lamb Neck & Mountain Thyme Steam Parcel",
+        desc: "6-hour steamed lamb neck in chard leaf with thyme and coriander; sour yogurt cream, black garlic oil.",
+        weight: "210 g",
+        price: "640 TL",
+        allergens: "dairy",
+        style: "parcel",
+        colors: { plate: "#F4EFE6", main: "#2E5A36", crust: "#1D3B23", sauce: "#F7F5F0", accent: "#1F1D1B", extra: "#8BAE7D" }
+      },
+      {
+        id: 3,
+        category: "Meat, Poultry & Charcuterie",
+        name: "Smoked Duck Breast & Sour Cherry",
+        desc: "Cold-smoked over cherry and cedar wood; Afyon sour cherry reduction, Kaman walnuts, rocket.",
+        weight: "175 g",
+        price: "610 TL",
+        allergens: "tree nuts",
+        style: "slices",
+        colors: { plate: "#F9F5EE", main: "#A8323B", crust: "#4A251B", sauce: "#5E0E1D", accent: "#3B6E35", extra: "#B6895B" }
+      },
+      {
+        id: 4,
+        category: "Meat, Poultry & Charcuterie",
+        name: "Kayseri-Style Cold Mantı",
+        desc: "Steamed and chilled dumplings; garlic yogurt, mountain mint, sumac, browned butter emulsion.",
+        weight: "200 g",
+        price: "440 TL",
+        allergens: "gluten, dairy, egg",
+        style: "manti",
+        colors: { plate: "#F3EDE2", main: "#EAD4A8", crust: "#C89F5D", sauce: "#FFFDF9", accent: "#7E1F28", extra: "#3E6B40" }
+      },
+      {
+        id: 5,
+        category: "Meat, Poultry & Charcuterie",
+        name: "Pastırma-Spiced Beef Carpaccio",
+        desc: "Çemen, cumin and allspice crust; Hatay caper flower, aged Kars kaşar, olive oil, basil.",
+        weight: "155 g",
+        price: "570 TL",
+        allergens: "dairy",
+        style: "carpaccio",
+        colors: { plate: "#F8F3EA", main: "#9E2A2B", crust: "#B4532A", sauce: "#D4B84A", accent: "#3D6B3B", extra: "#F2E2A2" }
+      },
+      {
+        id: 6,
+        category: "Meat, Poultry & Charcuterie",
+        name: "Lamb Rib & Tarhana Steam Basket",
+        desc: "Bamboo-steamed rib with Uşak tarhana, rosemary and bay; verjuice gel, crisp onion.",
+        weight: "220 g",
+        price: "680 TL",
+        allergens: "gluten, dairy",
+        style: "basket",
+        colors: { plate: "#D8B37C", main: "#7C4532", crust: "#C86D44", sauce: "#C5D46A", accent: "#4A6B3C", extra: "#EED6B3" }
+      },
+      {
+        id: 7,
+        category: "Meat, Poultry & Charcuterie",
+        name: "Chicken Liver & Pomegranate Cold Pâté",
+        desc: "Free-range liver cream; Hatay pomegranate molasses, pistachio, pickled shallot, wholewheat crisps.",
+        weight: "160 g",
+        price: "390 TL",
+        allergens: "tree nuts, gluten",
+        style: "quenelle",
+        colors: { plate: "#FAF6EF", main: "#9C6E63", crust: "#754E45", sauce: "#4A0B18", accent: "#7FA34B", extra: "#B88B58" }
+      },
+      {
+        id: 8,
+        category: "Meat, Poultry & Charcuterie",
+        name: "Pistachio Cold Turkey Roll",
+        desc: "Herb and pistachio roll, steamed and chilled; verjuice sauce, mustard pickles, dill oil.",
+        weight: "180 g",
+        price: "480 TL",
+        allergens: "tree nuts, mustard",
+        style: "roulade",
+        colors: { plate: "#F7F2E9", main: "#E8D9C5", crust: "#5B7D42", sauce: "#D6DE7E", accent: "#3C6E36", extra: "#D9B44A" }
+      },
+      {
+        id: 9,
+        category: "Meat, Poultry & Charcuterie",
+        name: "Dried Beef & Smoked Butter Tasting",
+        desc: "45-day air-dried beef; smoked highland butter, roasted pepper, sourdough toast.",
+        weight: "150 g",
+        price: "620 TL",
+        allergens: "dairy, gluten",
+        style: "board",
+        colors: { plate: "#B88758", main: "#6B1E1E", crust: "#421111", sauce: "#F5E49C", accent: "#C43325", extra: "#D9B382" }
+      },
+      {
+        id: 10,
+        category: "Pulses, Grains, Vegetables & Cheese",
+        name: "Lupin & Broad Bean Fava",
+        desc: "Broad bean and Antalya lupin purée; Ayvalık olive oil, dill, pickled red onion, lemon zest.",
+        weight: "185 g",
+        price: "360 TL",
+        allergens: "legumes (lupin)",
+        style: "puree",
+        colors: { plate: "#F8F4EC", main: "#D7C97E", crust: "#B9AA58", sauce: "#9EB83B", accent: "#9E2E68", extra: "#3B6B38" }
+      },
+      {
+        id: 11,
+        category: "Pulses, Grains, Vegetables & Cheese",
+        name: "Einkorn & Chickpea Pantry Plate",
+        desc: "Einkorn and sprouted chickpeas; cumin oil, pomegranate, mint, strained yogurt.",
+        weight: "195 g",
+        price: "380 TL",
+        allergens: "gluten, dairy",
+        style: "grain",
+        colors: { plate: "#F5EFE6", main: "#C89D66", crust: "#E3C58E", sauce: "#FFFDF8", accent: "#A81C34", extra: "#3A6E3E" }
+      },
+      {
+        id: 12,
+        category: "Pulses, Grains, Vegetables & Cheese",
+        name: "Smoked Aubergine & Tahini Purée",
+        desc: "Oak-smoked aubergine; tahini, garlic, olive oil, pomegranate, sesame.",
+        weight: "180 g",
+        price: "350 TL",
+        allergens: "sesame",
+        style: "puree",
+        colors: { plate: "#F9F5EE", main: "#C7B59B", crust: "#9A876D", sauce: "#B5C445", accent: "#9E1932", extra: "#F2E6D0" }
+      },
+      {
+        id: 13,
+        category: "Pulses, Grains, Vegetables & Cheese",
+        name: "Lentil & Sun-Dried Tomato Spread",
+        desc: "Red lentils and Aegean tomatoes; thyme oil, walnut, pomegranate molasses, cornbread crisps.",
+        weight: "175 g",
+        price: "330 TL",
+        allergens: "tree nuts, corn",
+        style: "quenelle",
+        colors: { plate: "#F7F2E8", main: "#C85532", crust: "#9E3B1E", sauce: "#4D0D1A", accent: "#4A6E38", extra: "#E3BA59" }
+      },
+      {
+        id: 14,
+        category: "Pulses, Grains, Vegetables & Cheese",
+        name: "Steamed Courgette Flowers with Lor",
+        desc: "Filled with Sepet lor, dill, spring onion, rice and lemon zest; cold lemon oil sauce.",
+        weight: "170 g",
+        price: "420 TL",
+        allergens: "dairy",
+        style: "flowers",
+        colors: { plate: "#F6F1E7", main: "#E8A628", crust: "#5C8A3E", sauce: "#DFCC4E", accent: "#396935", extra: "#FFFDF7" }
+      },
+      {
+        id: 15,
+        category: "Pulses, Grains, Vegetables & Cheese",
+        name: "Einkorn & Mushroom Steam Basket",
+        desc: "Einkorn, saffron milk cap and oyster mushrooms; garlic yogurt, truffle-scented oil, parsley.",
+        weight: "210 g",
+        price: "490 TL",
+        allergens: "gluten, dairy",
+        style: "basket",
+        colors: { plate: "#D8B37C", main: "#BA7B45", crust: "#8F5A2E", sauce: "#FAF7F0", accent: "#3D6E3B", extra: "#C9A16B" }
+      },
+      {
+        id: 16,
+        category: "Pulses, Grains, Vegetables & Cheese",
+        name: "Smoked Circassian Walnut & Chilli Oil",
+        desc: "Smoked walnut and sourdough paste; Urfa isot oil, coriander, lavash crisps.",
+        weight: "155 g",
+        price: "340 TL",
+        allergens: "tree nuts, gluten",
+        style: "puree",
+        colors: { plate: "#F8F3EA", main: "#B8956A", crust: "#8A6842", sauce: "#6E1418", accent: "#46753C", extra: "#DFC39D" }
+      },
+      {
+        id: 17,
+        category: "Pulses, Grains, Vegetables & Cheese",
+        name: "Tulum Cheese & Mountain Pear",
+        desc: "Cave-aged Erzincan tulum; cold pear, walnut oil, thyme, rye crisps.",
+        weight: "165 g",
+        price: "410 TL",
+        allergens: "dairy, tree nuts, gluten",
+        style: "cheese",
+        colors: { plate: "#F5EFE5", main: "#F2EAD8", crust: "#D4C6A9", sauce: "#C9A449", accent: "#456B38", extra: "#7A5943" }
+      },
+      {
+        id: 18,
+        category: "Seafood",
+        name: "Sea Bass Ceviche with Verjuice & Sumac",
+        desc: "Antalya Bay sea bass, 14-minute acid cure; iced samphire, sesame oil, coriander.",
+        weight: "170 g",
+        price: "560 TL",
+        allergens: "fish, sesame",
+        style: "ceviche",
+        colors: { plate: "#EFF4F5", main: "#F4ECE8", crust: "#D8C6C0", sauce: "#C9D97E", accent: "#3E7D4C", extra: "#8E2430" }
+      },
+      {
+        id: 19,
+        category: "Seafood",
+        name: "Vine-Leaf Steamed Prawns",
+        desc: "Wild fennel and bay steam; verjuice yogurt sauce, lemon powder.",
+        weight: "185 g",
+        price: "610 TL",
+        allergens: "shellfish, dairy",
+        style: "prawns",
+        colors: { plate: "#F4EFE6", main: "#E87A5D", crust: "#456936", sauce: "#FAF8F2", accent: "#E3C84B", extra: "#598245" }
+      },
+      {
+        id: 20,
+        category: "Seafood",
+        name: "Çemen & Pomegranate Octopus",
+        desc: "Steamed, ice-shocked and sliced; çemen and pomegranate marinade, fennel sprouts, sea salt.",
+        weight: "160 g",
+        price: "640 TL",
+        allergens: "molluscs",
+        style: "octopus",
+        colors: { plate: "#F7F3EC", main: "#9E3548", crust: "#F2DCE0", sauce: "#691122", accent: "#4E7D44", extra: "#FFFFFF" }
+      },
+      {
+        id: 21,
+        category: "Seafood",
+        name: "Sea Bream in Tarhana & Bergamot Cure",
+        desc: "12-hour cold cure; olive oil jelly, caper leaf, dill.",
+        weight: "155 g",
+        price: "530 TL",
+        allergens: "fish, gluten, dairy",
+        style: "ceviche",
+        colors: { plate: "#F1F5F4", main: "#F0DFD5", crust: "#D49B6A", sauce: "#B8C946", accent: "#3B6E3C", extra: "#E6C75A" }
+      },
+      {
+        id: 22,
+        category: "Cryo & Cold Desserts",
+        name: "Cryo Burnt Yogurt & Cacık Pearls",
+        desc: "Liquid-nitrogen smoked yogurt pearls; cucumber and purple basil granita, almonds, olive blossom oil.",
+        weight: "135 g",
+        price: "280 TL",
+        allergens: "dairy, tree nuts",
+        style: "cryo",
+        colors: { plate: "#EDF2F4", main: "#FFFDF9", crust: "#D6CFC2", sauce: "#6E3B6E", accent: "#6CA868", extra: "#DFC49B" }
+      },
+      {
+        id: 23,
+        category: "Cryo & Cold Desserts",
+        name: "Frozen Tahini & Carob Snow",
+        desc: "Cryo-grated tahini; carob molasses gel, frozen pistachio crunch, sesame tuile.",
+        weight: "145 g",
+        price: "310 TL",
+        allergens: "sesame, tree nuts, gluten",
+        style: "cryo",
+        colors: { plate: "#F5F0E8", main: "#E5D3B3", crust: "#C4A87E", sauce: "#3B1E14", accent: "#78A348", extra: "#D9B37C" }
+      },
+      {
+        id: 24,
+        category: "Cryo & Cold Desserts",
+        name: "Hawthorn & Isparta Rose Granita",
+        desc: "Hawthorn and rose water ice; frozen buffalo kaymak, mint.",
+        weight: "130 g",
+        price: "260 TL",
+        allergens: "dairy",
+        style: "granita",
+        colors: { plate: "#F6EFF0", main: "#E36B88", crust: "#C24866", sauce: "#FFFDF9", accent: "#3B7040", extra: "#F2A6B8" }
+      }
+    ];
+
+    function buildPlateSVG(d) {
+      const c = d.colors;
+      let foodMarkup = "";
+
+      switch (d.style) {
+        case "carpaccio":
+          foodMarkup = `
+            <circle cx="160" cy="100" r="62" fill="${c.main}" opacity="0.92"/>
+            <circle cx="160" cy="100" r="62" fill="none" stroke="${c.crust}" stroke-width="4" stroke-dasharray="6 3"/>
+            <circle cx="135" cy="85" r="24" fill="${c.main}" stroke="${c.crust}" stroke-width="2"/>
+            <circle cx="182" cy="88" r="23" fill="${c.main}" stroke="${c.crust}" stroke-width="2"/>
+            <circle cx="155" cy="118" r="25" fill="${c.main}" stroke="${c.crust}" stroke-width="2"/>
+            <circle cx="185" cy="115" r="20" fill="${c.main}" stroke="${c.crust}" stroke-width="2"/>
+            <circle cx="130" cy="112" r="19" fill="${c.main}" stroke="${c.crust}" stroke-width="2"/>
+            <path d="M120 95 Q160 75 195 105" fill="none" stroke="${c.sauce}" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="145" cy="92" r="3" fill="${c.extra}"/><circle cx="170" cy="108" r="3" fill="${c.extra}"/>
+            <circle cx="160" cy="82" r="3" fill="${c.extra}"/><circle cx="140" cy="118" r="3" fill="${c.extra}"/>
+            <path d="M152 96 C148 86, 162 84, 160 96 C168 88, 174 98, 162 102 Z" fill="${c.accent}"/>
+          `;
+          break;
+
+        case "parcel":
+          foodMarkup = `
+            <ellipse cx="160" cy="105" rx="58" ry="38" fill="${c.sauce}"/>
+            <path d="M115 102 C115 74, 205 74, 205 102 C205 128, 115 128, 115 102 Z" fill="${c.main}" stroke="${c.crust}" stroke-width="2.5"/>
+            <path d="M125 95 Q160 112 195 95" fill="none" stroke="${c.extra}" stroke-width="2"/>
+            <path d="M135 84 Q160 102 185 84" fill="none" stroke="${c.extra}" stroke-width="2"/>
+            <circle cx="122" cy="122" r="5" fill="${c.accent}"/><circle cx="198" cy="118" r="6" fill="${c.accent}"/>
+            <circle cx="160" cy="132" r="4" fill="${c.accent}"/>
+          `;
+          break;
+
+        case "slices":
+          foodMarkup = `
+            <path d="M115 120 Q160 135 205 110" fill="none" stroke="${c.sauce}" stroke-width="10" stroke-linecap="round"/>
+            <g transform="rotate(-18 140 95)">
+              <rect x="115" y="82" width="46" height="22" rx="10" fill="${c.main}" stroke="${c.crust}" stroke-width="3.5"/>
+              <rect x="142" y="82" width="46" height="22" rx="10" fill="${c.main}" stroke="${c.crust}" stroke-width="3.5"/>
+              <rect x="168" y="82" width="44" height="22" rx="10" fill="${c.main}" stroke="${c.crust}" stroke-width="3.5"/>
+            </g>
+            <circle cx="132" cy="124" r="6" fill="${c.extra}"/><circle cx="188" cy="84" r="6" fill="${c.extra}"/>
+            <path d="M148 116 C142 106, 158 104, 155 116 Z" fill="${c.accent}"/>
+            <path d="M175 112 C170 102, 185 100, 182 112 Z" fill="${c.accent}"/>
+          `;
+          break;
+
+        case "manti":
+          foodMarkup = `
+            <circle cx="160" cy="100" r="56" fill="${c.sauce}" stroke="${c.crust}" stroke-width="1.5"/>
+            <g fill="${c.main}" stroke="${c.crust}" stroke-width="1.5">
+              <polygon points="145,78 155,70 162,82 148,86"/>
+              <polygon points="168,76 178,72 182,84 168,86"/>
+              <polygon points="130,96 140,88 146,100 132,104"/>
+              <polygon points="154,94 164,86 170,98 156,102"/>
+              <polygon points="178,94 188,88 192,100 178,104"/>
+              <polygon points="142,114 152,106 158,118 144,122"/>
+              <polygon points="166,114 176,106 182,118 168,122"/>
+            </g>
+            <circle cx="160" cy="95" r="2.5" fill="${c.accent}"/><circle cx="148" cy="105" r="2.5" fill="${c.accent}"/>
+            <circle cx="174" cy="104" r="2.5" fill="${c.accent}"/><circle cx="158" cy="116" r="2.5" fill="${c.extra}"/>
+          `;
+          break;
+
+        case "basket":
+          foodMarkup = `
+            <circle cx="160" cy="100" r="68" fill="${c.plate}" stroke="#9E7644" stroke-width="6"/>
+            <circle cx="160" cy="100" r="58" fill="none" stroke="#B68E58" stroke-width="2"/>
+            <ellipse cx="148" cy="95" rx="22" ry="15" fill="${c.main}" stroke="${c.crust}" stroke-width="2"/>
+            <ellipse cx="176" cy="104" rx="22" ry="15" fill="${c.main}" stroke="${c.crust}" stroke-width="2"/>
+            <ellipse cx="154" cy="114" rx="20" ry="13" fill="${c.extra}" stroke="${c.crust}" stroke-width="1.5"/>
+            <circle cx="136" cy="116" r="7" fill="${c.sauce}"/>
+            <path d="M162 84 C156 72, 174 72, 168 86 Z" fill="${c.accent}"/>
+          `;
+          break;
+
+        case "quenelle":
+          foodMarkup = `
+            <path d="M115 115 Q160 130 205 108" fill="none" stroke="${c.sauce}" stroke-width="9" stroke-linecap="round"/>
+            <ellipse cx="156" cy="96" rx="34" ry="18" transform="rotate(-14 156 96)" fill="${c.main}" stroke="${c.crust}" stroke-width="2"/>
+            <polygon points="184,74 206,68 202,92" fill="${c.extra}" stroke="${c.crust}" stroke-width="1.5"/>
+            <polygon points="116,86 136,78 132,102" fill="${c.extra}" stroke="${c.crust}" stroke-width="1.5"/>
+            <circle cx="152" cy="90" r="3" fill="${c.accent}"/><circle cx="164" cy="94" r="3" fill="${c.accent}"/>
+          `;
+          break;
+
+        case "roulade":
+          foodMarkup = `
+            <circle cx="160" cy="100" r="56" fill="${c.sauce}" opacity="0.55"/>
+            <g>
+              <circle cx="138" cy="96" r="22" fill="${c.main}" stroke="${c.crust}" stroke-width="3"/>
+              <circle cx="138" cy="96" r="9" fill="${c.accent}"/>
+              <circle cx="180" cy="92" r="22" fill="${c.main}" stroke="${c.crust}" stroke-width="3"/>
+              <circle cx="180" cy="92" r="9" fill="${c.accent}"/>
+              <circle cx="160" cy="116" r="22" fill="${c.main}" stroke="${c.crust}" stroke-width="3"/>
+              <circle cx="160" cy="116" r="9" fill="${c.accent}"/>
+            </g>
+            <circle cx="122" cy="122" r="5" fill="${c.extra}"/><circle cx="196" cy="118" r="5" fill="${c.extra}"/>
+          `;
+          break;
+
+        case "board":
+          foodMarkup = `
+            <rect x="88" y="54" width="144" height="92" rx="12" fill="${c.plate}" stroke="#8C5E34" stroke-width="3"/>
+            <rect x="104" y="68" width="52" height="24" rx="4" fill="${c.extra}" stroke="#9E7446" stroke-width="1.5"/>
+            <rect x="104" y="98" width="52" height="24" rx="4" fill="${c.extra}" stroke="#9E7446" stroke-width="1.5"/>
+            <path d="M168 72 Q192 64 214 74 L210 88 Q188 80 166 88 Z" fill="${c.main}" stroke="${c.crust}" stroke-width="1.5"/>
+            <path d="M168 92 Q192 84 214 94 L210 108 Q188 100 166 108 Z" fill="${c.main}" stroke="${c.crust}" stroke-width="1.5"/>
+            <ellipse cx="188" cy="124" rx="18" ry="10" fill="${c.sauce}" stroke="#D4BE6A" stroke-width="1.5"/>
+            <circle cx="130" cy="132" r="6" fill="${c.accent}"/>
+          `;
+          break;
+
+        case "puree":
+          foodMarkup = `
+            <circle cx="160" cy="100" r="54" fill="${c.main}" stroke="${c.crust}" stroke-width="2"/>
+            <path d="M132 100 A28 28 0 1 1 188 100 A20 20 0 1 0 144 100" fill="none" stroke="${c.crust}" stroke-width="3"/>
+            <circle cx="160" cy="100" r="14" fill="${c.sauce}"/>
+            <circle cx="146" cy="86" r="4" fill="${c.accent}"/><circle cx="174" cy="90" r="4" fill="${c.accent}"/>
+            <circle cx="168" cy="116" r="4" fill="${c.accent}"/><circle cx="144" cy="112" r="4" fill="${c.extra}"/>
+          `;
+          break;
+
+        case "grain":
+          foodMarkup = `
+            <circle cx="160" cy="100" r="55" fill="${c.sauce}"/>
+            <circle cx="160" cy="100" r="42" fill="${c.main}"/>
+            <circle cx="146" cy="90" r="5" fill="${c.crust}"/><circle cx="172" cy="88" r="5" fill="${c.crust}"/>
+            <circle cx="158" cy="105" r="5" fill="${c.crust}"/><circle cx="144" cy="112" r="5" fill="${c.crust}"/>
+            <circle cx="174" cy="110" r="5" fill="${c.crust}"/>
+            <circle cx="152" cy="98" r="3" fill="${c.accent}"/><circle cx="166" cy="96" r="3" fill="${c.accent}"/>
+            <path d="M156 80 C150 70, 168 70, 162 82 Z" fill="${c.extra}"/>
+          `;
+          break;
+
+        case "flowers":
+          foodMarkup = `
+            <circle cx="160" cy="100" r="56" fill="${c.sauce}" opacity="0.45"/>
+            <g transform="rotate(-22 145 96)">
+              <path d="M115 96 L168 82 L162 110 Z" fill="${c.main}" stroke="${c.crust}" stroke-width="1.5"/>
+              <ellipse cx="115" cy="96" rx="8" ry="12" fill="${c.crust}"/>
+            </g>
+            <g transform="rotate(18 175 106)">
+              <path d="M145 106 L198 92 L192 120 Z" fill="${c.main}" stroke="${c.crust}" stroke-width="1.5"/>
+              <ellipse cx="145" cy="106" rx="8" ry="12" fill="${c.crust}"/>
+            </g>
+            <circle cx="160" cy="76" r="4" fill="${c.accent}"/><circle cx="135" cy="122" r="4" fill="${c.accent}"/>
+          `;
+          break;
+
+        case "cheese":
+          foodMarkup = `
+            <polygon points="122,114 156,74 176,114" fill="${c.main}" stroke="${c.crust}" stroke-width="2"/>
+            <path d="M168 88 Q195 78 202 106 Q180 120 164 106 Z" fill="#EFE4C4" stroke="#B6A478" stroke-width="2"/>
+            <polygon points="114,88 134,80 130,104" fill="${c.extra}"/>
+            <path d="M124 122 Q160 130 198 118" fill="none" stroke="${c.sauce}" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="152" cy="122" r="4" fill="${c.accent}"/>
+          `;
+          break;
+
+        case "ceviche":
+          foodMarkup = `
+            <circle cx="160" cy="100" r="56" fill="${c.sauce}" opacity="0.55"/>
+            <g fill="${c.main}" stroke="${c.crust}" stroke-width="1.5">
+              <rect x="132" y="80" width="22" height="16" rx="4" transform="rotate(-12 132 80)"/>
+              <rect x="162" y="76" width="24" height="16" rx="4" transform="rotate(15 162 76)"/>
+              <rect x="128" y="104" width="24" height="16" rx="4" transform="rotate(8 128 104)"/>
+              <rect x="158" y="102" width="24" height="16" rx="4" transform="rotate(-10 158 102)"/>
+            </g>
+            <path d="M145 96 Q160 82 175 96" fill="none" stroke="${c.accent}" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="150" cy="114" r="3" fill="${c.extra}"/><circle cx="172" cy="94" r="3" fill="${c.extra}"/>
+          `;
+          break;
+
+        case "prawns":
+          foodMarkup = `
+            <circle cx="160" cy="100" r="52" fill="${c.sauce}"/>
+            <path d="M135 86 C125 102, 138 118, 154 112" fill="none" stroke="${c.main}" stroke-width="13" stroke-linecap="round"/>
+            <path d="M185 86 C195 102, 182 118, 166 112" fill="none" stroke="${c.main}" stroke-width="13" stroke-linecap="round"/>
+            <path d="M146 74 C158 66, 172 72, 170 86" fill="none" stroke="${c.main}" stroke-width="12" stroke-linecap="round"/>
+            <ellipse cx="160" cy="102" rx="14" ry="9" fill="${c.crust}"/>
+            <circle cx="160" cy="102" r="3" fill="${c.extra}"/>
+          `;
+          break;
+
+        case "octopus":
+          foodMarkup = `
+            <path d="M118 112 Q160 128 202 104" fill="none" stroke="${c.sauce}" stroke-width="8" stroke-linecap="round"/>
+            <g>
+              <circle cx="136" cy="94" r="15" fill="${c.crust}" stroke="${c.main}" stroke-width="4"/>
+              <circle cx="160" cy="88" r="16" fill="${c.crust}" stroke="${c.main}" stroke-width="4"/>
+              <circle cx="184" cy="96" r="15" fill="${c.crust}" stroke="${c.main}" stroke-width="4"/>
+              <circle cx="152" cy="112" r="14" fill="${c.crust}" stroke="${c.main}" stroke-width="4"/>
+              <circle cx="174" cy="112" r="14" fill="${c.crust}" stroke="${c.main}" stroke-width="4"/>
+            </g>
+            <path d="M154 96 C148 84, 166 84, 162 98 Z" fill="${c.accent}"/>
+          `;
+          break;
+
+        case "cryo":
+          foodMarkup = `
+            <circle cx="160" cy="100" r="54" fill="${c.sauce}" opacity="0.3"/>
+            <circle cx="144" cy="92" r="14" fill="${c.main}" stroke="${c.crust}" stroke-width="1.5"/>
+            <circle cx="174" cy="90" r="13" fill="${c.main}" stroke="${c.crust}" stroke-width="1.5"/>
+            <circle cx="158" cy="112" r="15" fill="${c.main}" stroke="${c.crust}" stroke-width="1.5"/>
+            <circle cx="134" cy="112" r="10" fill="${c.main}" stroke="${c.crust}" stroke-width="1.5"/>
+            <circle cx="182" cy="110" r="11" fill="${c.main}" stroke="${c.crust}" stroke-width="1.5"/>
+            <circle cx="158" cy="98" r="4" fill="${c.accent}"/><circle cx="168" cy="104" r="3" fill="${c.extra}"/>
+            <circle cx="122" cy="82" r="3" fill="#FFFFFF" opacity="0.8"/><circle cx="196" cy="84" r="4" fill="#FFFFFF" opacity="0.8"/>
+          `;
+          break;
+
+        case "granita":
+          foodMarkup = `
+            <circle cx="160" cy="100" r="54" fill="${c.sauce}"/>
+            <polygon points="160,64 196,112 124,112" fill="${c.main}" stroke="${c.crust}" stroke-width="1.5"/>
+            <polygon points="160,72 184,108 136,108" fill="${c.extra}" opacity="0.75"/>
+            <ellipse cx="160" cy="114" rx="22" ry="9" fill="#FFFDF9" stroke="${c.crust}" stroke-width="1"/>
+            <path d="M156 64 C150 52, 168 52, 162 64 Z" fill="${c.accent}"/>
+          `;
+          break;
+      }
+
+      return `
+        <svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${d.name}">
+          <defs>
+            <radialGradient id="bg-${d.id}" cx="50%" cy="45%" r="65%">
+              <stop offset="0%" stop-color="#FBF7F2"/>
+              <stop offset="100%" stop-color="#E7DDD0"/>
+            </radialGradient>
+            <filter id="shadow-${d.id}" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#241C18" flood-opacity="0.14"/>
+            </filter>
+          </defs>
+          <rect width="320" height="200" fill="url(#bg-${d.id})"/>
+          ${d.style !== "board" && d.style !== "basket" ? `
+            <g filter="url(#shadow-${d.id})">
+              <circle cx="160" cy="100" r="82" fill="${c.plate}" stroke="#DED5C8" stroke-width="2"/>
+              <circle cx="160" cy="100" r="68" fill="none" stroke="#EAE2D6" stroke-width="1.5"/>
+            </g>
+          ` : `<g filter="url(#shadow-${d.id})"></g>`}
+          ${foodMarkup}
+        </svg>
+      `;
+    }
+
+    const grid = document.getElementById("menuGrid");
+    const filterBar = document.getElementById("filterBar");
+
+    function renderCards(selectedCategory) {
+      grid.innerHTML = "";
+      const filtered = selectedCategory === "All"
+        ? dishes
+        : dishes.filter(d => d.category === selectedCategory);
+
+      filtered.forEach(dish => {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="visual-box">
+            <span class="badge-num">#${String(dish.id).padStart(2, "0")}</span>
+            <span class="badge-cat">${dish.category}</span>
+            ${buildPlateSVG(dish)}
+          </div>
+          <div class="card-body">
+            <div class="title-row">
+              <h2>${dish.name}</h2>
+              <span class="price-tag">${dish.weight} · ${dish.price}</span>
+            </div>
+            <p class="desc">${dish.desc}</p>
+            <div class="meta">
+              <span>Zero-Fire Prep</span>
+              <span class="allergens">Allergens: ${dish.allergens}</span>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    filterBar.addEventListener("click", (e) => {
+      if (!e.target.classList.contains("filter-btn")) return;
+      document.querySelectorAll(".filter-btn").forEach(btn => btn.classList.remove("active"));
+      e.target.classList.add("active");
+      renderCards(e.target.dataset.cat);
+    });
+
+    renderCards("All");
+  </script>
+</body>
+</html>
